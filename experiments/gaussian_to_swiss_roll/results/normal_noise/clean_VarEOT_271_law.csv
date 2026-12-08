@@ -1,0 +1,2 @@
+method,seed,sigma,estimator,variance,bins_evaluable,min_bin_mass,mean_abs_bias,coverage_tv,endpoint_fraction,rms_distance,tail_fraction,gmm_low_density,boundary_mass,target_low_density
+VarEOT,271,0.0,learned_law,0.00011533042474552912,24,0.028065197949514932,0.0018022145225522481,0.04831733866910009,0.004622208669143753,0.012774084669849766,2.4504539228821857e-05,0.06963804686215516,0.0,0.04856109619140625

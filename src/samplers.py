@@ -130,7 +130,7 @@ class GaussianMixtureSampler(Sampler):
         else:
             normalized_weights = weights / weights.sum()
 
-        cholesky = torch.linalg.cholesky(covariances)
+        cholesky = torch.linalg.cholesky(covariances).expand(means.shape[0], -1, -1)
 
         self.means = means.detach()
         self.cholesky = cholesky.detach()

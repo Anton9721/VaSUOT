@@ -1,0 +1,2 @@
+method,seed,sigma,estimator,variance,bins_evaluable,min_bin_mass,mean_abs_bias,coverage_tv,endpoint_fraction,rms_distance,tail_fraction,gmm_low_density,target_low_density
+U-LightOT,271,0.0,learned_law,0.00785690923931716,24,0.02684783935546875,0.010806859541931895,0.08171590169270833,0.003875732421875,0.09510620014957472,0.01711273193359375,0.615570068359375,0.04856109619140625

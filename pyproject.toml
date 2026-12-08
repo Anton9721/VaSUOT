@@ -1,0 +1,22 @@
+[project]
+name = "vasuot"
+version = "0.1.0"
+description = "Variational semi-unbalanced entropic optimal transport experiments"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch==2.11.0",
+    "numpy", "scipy", "POT>=0.9.5", "matplotlib", "pandas",
+    "nbformat", "nbclient", "ipykernel", "psutil", "pillow",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

@@ -1,0 +1,4 @@
+method,seed,sigma,setting,n,eta,steps,time,min_bin_count,target_variance,variance,bins_evaluable,min_bin_mass,mean_abs_bias,coverage_tv,endpoint_fraction,rms_distance,tail_fraction,low_density,target_low_density
+VarEOT,271,0.0,default,2048,0.0025,800,2,0,2.0450744088071377e-15,,3,0.0,,0.875,0.0,1.1491825633918773,1.0,,
+VarEOT,271,0.0,default,2048,0.0025,1600,4,0,2.0450744088071377e-15,,3,0.0,,0.875,0.0,1.1504994726251287,1.0,,
+VarEOT,271,0.0,default,2048,0.0025,3200,8,0,2.0450744088071377e-15,,3,0.0,,0.875,0.0,1.1424560443338856,1.0,1.0,0.049652099609375

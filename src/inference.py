@@ -120,10 +120,13 @@ class ULASampler:
         num_samples: int = 1,
         initial: Optional[Tensor] = None,
         generator: Optional[torch.Generator] = None,
+        on_step: Optional[Callable[[int, Tensor], None]] = None,
     ) -> Tensor:
         """Generate ``num_samples`` conditional target samples for every source point.
 
         Returns a tensor of shape ``(batch_size, num_samples, event_dim)``.
+        An optional read-only observer receives the initial state at step zero
+        and each state after its Langevin update.
         """
         expected_shape = (source.shape[0], num_samples, source.shape[1])
         if initial is None:
@@ -132,7 +135,9 @@ class ULASampler:
             current = initial.detach().clone()
 
         noise_scale = (2.0 * self.step_size) ** 0.5
-        for _ in range(self.num_steps):
+        if on_step is not None:
+            on_step(0, current)
+        for step in range(1, self.num_steps + 1):
             drift = self.score(current, source, potential)
             noise = torch.randn(
                 current.shape,
@@ -141,6 +146,8 @@ class ULASampler:
                 generator=generator,
             )
             current = current + self.step_size * drift + noise_scale * noise
+            if on_step is not None:
+                on_step(step, current)
         return current.detach()
 
     def sample_marginal(

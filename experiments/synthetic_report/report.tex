@@ -1,0 +1,213 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella,tgheros,amsmath,amssymb,booktabs,graphicx,microtype,xcolor}
+\usepackage[top=18mm,bottom=19mm,left=21mm,right=21mm]{geometry}
+\usepackage{fancyhdr,hyperref}
+\definecolor{ink}{HTML}{1B3443}\definecolor{teal}{HTML}{176A66}
+\hypersetup{colorlinks=true,urlcolor=teal,pdftitle={Swiss roll: energy distance and conditional variance}}
+\pagestyle{fancy}\fancyhf{}\lhead{\footnotesize\sffamily Swiss roll}\rhead{\footnotesize\sffamily VaSUOT experiments}\rfoot{\footnotesize\thepage}
+\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.13}
+\newcommand{\heading}[1]{{\sffamily\bfseries\LARGE\color{ink}#1\par}\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{1.5mm}{\sffamily\bfseries\large\color{teal}#1\par}}
+\newcommand{\capline}[1]{\par{\small\color{ink}#1\par}}
+\newcommand{\plot}[2][1]{\par\begingroup\centering\includegraphics[width=#1\linewidth]{figures/#2}\par\endgroup}
+\newcommand{\tab}[1]{\par\begingroup\centering\small\input{tables/#1.tex}\par\endgroup}
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\bfseries\color{teal} Synthetic optimal transport}\par\vspace{3mm}
+\heading{Swiss roll: energy distance and conditional variance}
+Does relaxing the target marginal improve transport from a Gaussian source to a noisy spiral? We compare SU-VarEOT, balanced VarEOT and Light Unbalanced Optimal Transport (U-LightOT) on common test inputs.
+The between-turn comparison at the selected target penalty uses eight additional training seeds (pp.~\pageref{gap:sample}--\pageref{gap:setup}). The paired normal-noise experiment and conditional plan figures begin on p.~\pageref{normal:study}.
+\sub{Results over three seeds}
+\tab{comparison}
+\capline{Mean $\pm$ sample SD across seeds 42, 137 and 271. Lower energy distance (ED) and $W_2$ indicate closer target marginals. $V_{\rm cond}$ measures conditional spread. Cost is the mean paired squared displacement divided by two.}
+\plot[.92]{main_metrics.pdf}
+\capline{Dots give individual seeds and bars their means. Both variational methods use independently calibrated ULA. U-LightOT draws its conditional endpoints directly.}
+VarEOT has the smallest average ED. SU-VarEOT has the largest average ED, although the rankings vary by seed. Its conditional variance is slightly higher than that of the other two methods. Three runs give limited precision for small differences.
+\sub{Run-to-run variability in energy distance}
+\tab{seeds}
+\capline{The control compares the same target test set to an independent target set of the same size. A zero arises when the off-diagonal estimate of squared ED is nonpositive and is clamped before taking its square root.}
+\sub{Metric definitions and test design}
+For independent copies $Y,Y'$ of a generated endpoint and $T,T'$ from the target, ED is
+$\big[2E\lVert Y-T\rVert-E\lVert Y-Y'\rVert-E\lVert T-T'\rVert\big]^{1/2}$.
+We use all cross pairs and exclude self-pairs within each set of 1024 points.
+For spread we estimate protocol Eq.~(41) with 32 independent endpoints per each of the first 128 test sources:
+\[
+\widehat V_{\rm cond}=\frac1{128}\sum_i\frac1{31}\sum_{j=1}^{32}\lVert y_{ij}-\bar y_i\rVert^2.
+\]
+The target samples alone do not specify a conditional variance. U-LightOT relaxes both marginals; its entries apply its fitted conditional to exactly the same prescribed sources as the other two methods.
+\clearpage
+\heading{Training and sampling validation}
+The source is $N(0,I_2)$. The target is $t(\cos t,\sin t)/7.5+(0.8/7.5)z$, with uniform $t\in[1.5\pi,4.5\pi]$ and $z\sim N(0,I_2)$. Main fits use $\varepsilon=1$ and unit KL penalties where applicable.
+\sub{Simulation-free training and post-fit ULA}
+For SU-VarEOT, draw independent batches $x_i\sim p_0$, $y_j\sim p_1$ and $K$ Gaussian proposals per source. With $u_{ik}=x_i+\sqrt\varepsilon z_{ik}$, minimize the negative of protocol Eq.~(32):
+\[
+-\widehat L=\tau\,\overline{e^{g(y_j)}}+\varepsilon\,\overline{\xi(x_i)}
++\varepsilon\,\overline{\exp[-\tau g(u_{ik})/\varepsilon-\xi(x_i)]}.
+\]
+Each MLP has three SiLU hidden layers (main width 256). We use $K=32$, batch sizes 64, AdamW at $3\cdot10^{-4}$, an exponent cap of 20, gradient-norm clipping at one and EMA momentum 0.999. The SU potential has an asinh output. For prediction, start at $y_0=x$ and iterate Eq.~(34):
+\[
+y_{s+1}=y_s+\tfrac\eta\varepsilon(x-y_s-\tau\nabla g(y_s))+\sqrt{2\eta}\,z_s.
+\]
+\plot{training.pdf}
+\capline{Five-point trailing mean of minibatch losses logged every 50 updates; separate native objective scales. Dotted line: U-LightOT switches from warm-up to its final penalties at 2000 updates.}
+\tab{optimization}
+\capline{The gaps compare EMA potentials against the matched $72^2$ numerical optimum. Default and selected columns give independent test conditional-CDF/event scores $\times 1000$ (lower is better). The default used $(0.025,160)$. The selected settings minimize held-out validation error with frozen weights.}
+The final SU dual gap is 0.053 and its feasible-plan primal excess is 0.342. The seed-42 replay through 3000 extra updates changed its dual gap from 0.0505 to 0.0509. Stopping stability does not certify attainment of the optimum.
+\sub{U-LightOT at two training budgets}
+\tab{continuation}
+\capline{The main fit uses ten components in each mixture, 20,000 Adam updates and batch 128. Each continuation restarts Adam at the same rate on new minibatches. Excess is the native two-sided objective relative to a $96^2$ grid reference. The main table retains the specified 20k budget. The excess improves at 40k on all seeds, while ED changes in both directions.}
+\clearpage
+\heading{From the Gaussian source to the spiral}
+\sub{Population movement under SU-VarEOT}
+\plot{swiss_frames.pdf}
+\capline{The same 1024 seed-42 particles at the start, one quarter, one half and the end of the selected ULA chain. Blue and orange track the initial source half-plane. The grey curve is the noiseless target centerline.}
+\sub{One source, every recorded ULA step}
+\plot[.82]{swiss_paths.pdf}
+\capline{Both chains start from the first source in the seeded test batch. The hollow circle marks the start and the red cross the endpoint. Color indicates elapsed chain fraction. These are sampler trajectories for the fitted conditional law.}
+\sub{Target observations and endpoints of the three methods}
+\plot{swiss_endpoints.pdf}
+\capline{All panels share the axes. U-LightOT samples its endpoints directly. Conditional variance measures variation among repeated endpoints at a fixed source; ED compares the full output distribution with the green target sample.}
+\clearpage
+\heading{Ablation 1. Entropy and target penalty}
+We vary one parameter per fit and hold the others at their main values. Controlled comparisons use training seed 42, the same held-out observations and paired sampling streams within each method. The additional penalty table repeats the SU-VarEOT comparison on three seeds. To isolate changes in the variational fits from ULA mixing, we draw directly from their conditional laws on a $120^2$ midpoint grid over $[-6,6]^2$. The main table instead measures the deployed ULA sampler. U-LightOT uses its analytic mixture conditional.
+\sub{Entropy regularization}
+\tab{eps}
+\sub{Marginal KL penalty}
+\tab{tau}
+For U-LightOT, only the target penalty changes; the source penalty stays at one after warm-up. Balanced VarEOT fixes the target marginal and has no target KL penalty. Accordingly, the entropy comparison includes all three approaches and the penalty comparison includes two.
+\sub{SU-VarEOT penalty sweep across three seeds}
+\tab{replicated}
+\input{tables/regularization_note.tex}
+\clearpage
+\heading{Ablations 2 and 3. Proposals and network width}
+\sub{Monte Carlo proposals per source}
+\tab{k}
+\capline{The two widths stay at 256. Gap is relative to each objective's $48^2$ grid solution. Loss SD is the sample SD of logged minibatch losses over the final fifth of each fit. Times are observed wall seconds including stopping checks. Runs may share host resources.}
+For a separate frozen SU-VarEOT potential, the relative RMSE of the proposal average was 30.6\%, 21.4\%, 14.6\% and 10.3\% at the four budgets, measured against order-128 Gaussian quadrature on 64 sources and 64 proposal batches per source. This distinguishes improved Monte Carlo integration from changes in the fitted endpoints.
+\sub{Dual potential width}
+\tab{g_width}
+\sub{Auxiliary log-normalizer width}
+\tab{xi_width}
+\capline{Each width sweep fixes the other network at 256 and $K=32$. Width-256 results repeat the shared baseline. U-LightOT uses Gaussian mixtures. Its component-count sweep is on the next page.}
+\input{tables/capacity_note.tex}
+\clearpage
+\heading{Representation size and post-fit ULA}
+\sub{U-LightOT mixture size}
+\tab{components}
+\capline{The number of components in both mixtures changes together. U-LightOT receives 20,000 updates per fit. In this seed-42 comparison, increasing from five to twenty components reduced ED from 0.118 to 0.051, while conditional variance moved from 1.052 to 1.068.}
+\sub{Ablation 4. ULA step size and number of steps}
+\tab{ula}
+\capline{Both potential networks stay frozen. Each cell uses the same held-out points, chain initialization and Gaussian stream within its method. Prefixes of the same chain give the three lengths. Times are cumulative wall seconds for 1024 marginal draws on four CPU threads. Variances use separate conditional replicates. U-LightOT draws directly and has no ULA settings.}
+\plot[.85]{ula_spread.pdf}
+\input{tables/ula_note.tex}
+\sub{Reproducibility}
+The notebook shows all seed-level measurements. The study CSVs contain the one-factor sweeps, ULA timings and U-LightOT native objective diagnostics. The README gives the commands and locked environment. The mixture baseline uses the \href{https://github.com/milenagazdieva/LightUnbalancedOptimalTransport/tree/16be317eef00431dd6c118ab5511940199fd5010}{authors' pinned implementation}.
+\clearpage
+\heading{Where does the relaxed plan place mass?}
+At fixed $\varepsilon=1$, does increasing $\tau$ reduce the frequency of endpoints in regions the target rarely visits? We reused the three saved SU-VarEOT training seeds at each penalty. Every other training setting is fixed ($K=32$, both widths 256). Within a seed, all penalties use the same 8192 fresh sources and Gaussian chain innovations, $\eta=0.0025$ and 3200 ULA steps.
+\sub{Three regions fixed by the geometry}
+The \textbf{off-band} region lies at least 0.16 from the noiseless spiral, using the existing conditional-validation band. The \textbf{between-turns} region is the subset of off-band points whose ray from the origin intersects the spiral twice and whose radius lies between those crossings. The \textbf{corner} requires first coordinate $>2$ and second coordinate $>1$.
+\plot{region_endpoints.pdf}
+\capline{Seed 42, first 2048 points per panel. Orange marks off-band points; the shaded area marks the between-turns region. Dashed lines bound the upper-right corner. All counts below use the full sample, including points beyond the displayed window.}
+\sub{Percentage of endpoints in each region}
+\tab{regions}
+\capline{First three columns: ULA mean $\pm$ sample SD over training seeds. Last three columns: probability under the learned conditional, integrated over the Gaussian source. All entries are percentages.}
+\input{tables/regions_note.tex}
+\sub{Interpretation}
+At each of the three training seeds, both off-band and between-turns ULA frequencies fall at both successive increases in $\tau$. The off-band result also holds at distance cutoffs 0.10 and 0.24. At $\tau=4$ the ULA off-band rate still exceeds the target rate. Part of that difference is already present in the frozen conditional law; finite-step ULA adds further spread in this region.
+\sub{Numerical cross-check}
+We integrate each normalized Gibbs conditional on a $480^2$ midpoint grid over $[-6,6]^2$ and average over the standard Gaussian source with 72-point Gaussian quadrature per axis. Checks use a $240^2$ grid, a lower source order of 48, and a $640^2$ grid on $[-8,8]^2$ at the same fine spacing. The target corner probability averages the product of the two conditional Gaussian tail probabilities over the latent spiral angle. Larger $\tau$ penalizes target-marginal discrepancy more strongly. The direction of change for each individual region is an empirical finding for this setup.
+\clearpage
+\heading{Between-turn accuracy across three solvers}\label{gap:sample}
+\sub{Frozen test on eight new training seeds}
+We froze the region, models, metric and two comparisons before running eight new training seeds. The three seeds used in the original penalty sweep are a separate pilot. For each new seed, the methods receive the same 8192 fresh Gaussian sources. We estimate the target probability using 200,000 fresh target points per seed. The mean target probability is \input{tables/gap_target.tex}. The primary error is $100|\hat p_{\mathrm{model}}-\hat p_{\mathrm{target}}|$ percentage points (pp). The best error is zero, even when the target probability is positive.
+\tab{gap_methods}
+\capline{Mean $\pm$ sample SD across the eight seeds. SU uses $\varepsilon=1,\tau=4$; balanced VarEOT uses $\varepsilon=1$. Both use $K=32$, width 256 and ULA at $(0.0025,3200)$ with paired noise. U-LightOT draws directly from 20-component conditionals. Its main KL penalties equal one. The final row is a sensitivity check with target penalty four and source penalty one. Energy distance uses 2048 points and cost uses all 8192 endpoint pairs.}
+\sub{Paired tests against the prespecified baselines}
+\tab{gap_pairs}
+\capline{$\Delta$ is SU error minus baseline error, in pp. Negative values favor SU. Each independent training seed contributes one difference. The one-sided exact sign test asks whether SU wins more than half of non-tied pairs. Holm adjusts the two primary tests at family level 0.05. The seed range is also a conservative distribution-free interval for the population median (99.2\% marginal coverage for eight independent continuous differences).}
+\plot{gap_head_to_head.pdf}
+\input{tables/gap_sensitivity.tex}
+\sub{What the comparison establishes}
+\input{tables/gap_result.tex}
+\clearpage
+\heading{How much of the difference comes from the formulation?}\label{gap:setup}
+\sub{A common input law and each method's own plan}
+The between-turn score tests a common output property on a common source law. The native optimization problems differ. Balanced VarEOT fixes both marginals, SU-VarEOT relaxes the target, and U-LightOT relaxes both. Matching U-LightOT's target penalty leaves its source relaxation in place. The law-error column bypasses finite-chain effects using a $480^2$ grid for each neural potential or 131,072 independent direct U-LightOT draws from Gaussian sources. The widths 0.10 and 0.24, matched-penalty row, cost and ED are secondary checks.
+\tab{gap_formulations}
+\capline{Reference values use a $720^2$ midpoint grid on $[-6,6]^2$ with unit entropy. The common column weights each optimal conditional by $p_0$. The native column uses the plan's own normalized source marginal. Mass is the total unnormalized reference plan mass. The fitted native frequencies use frozen potentials for the source-fixed methods and 131,072 draws per seed from each U-LightOT plan's normalized joint law.}
+Refining from $480^2$ to $720^2$ changed the reported reference probabilities by at most \input{tables/gap_mesh.tex} pp. At target penalty four, the two relaxed objectives predict almost the same between-turn frequency on common sources. Balanced OT reproduces the target frequency by construction.
+\sub{Accuracy of the fitted models on their native objectives}
+\tab{gap_fit}
+\capline{Fit quality uses each model's own numerical reference ($48^2$ for the variational dual gaps, $96^2$ for the two-sided objective excess). The values have method-specific scales. Native stopping schedules, parameterizations and per-update costs differ. Results describe the fitted configurations and do not establish compute-normalized superiority or isolate a causal effect of the training objective.}
+\sub{Sensitivity to the U-LightOT training budget}
+\tab{gap_budget}
+\capline{Exploratory budget check on all eight seeds. We continued each 20-component fit at both target penalties for another 20,000 updates with fresh training samples and restarted Adam at the original rate. The held-out inputs and sampling randomness are paired across checkpoints. The notebook reports checkpoints at 5,000-update intervals. We chose the extra budget after inspecting the original fit residuals.}
+\input{tables/gap_budget_note.tex}
+\clearpage
+\heading{Does training noise survive transport?}\label{normal:study}
+We fitted each method to a clean spiral and to the same spiral perturbed along its normal. The clean point is $c(t)=t(\cos t,\sin t)/7.5$, with $t$ uniform on $[1.5\pi,4.5\pi]$. Its noisy version is $c(t)+0.14zn(t)$, with $z\sim N(0,1)$ and unit normal $n(t)$. Clean and noisy training runs share their initialization seed and latent-angle stream. Training uses only the target observations.
+\sub{Change in the thickness of the generated spiral}
+$V_\perp$ averages the variance of signed normal offsets over 24 angular bins with equal weights (p.~\pageref{normal:algorithm}). For each seed we compute
+\[
+  \Delta V_\perp=V_\perp(\mathrm{noisy\ fit})-V_\perp(\mathrm{clean\ fit}),
+  \qquad
+  R=\frac{\Delta V_\perp}{V_\perp(\mathrm{noisy\ target})-V_\perp(\mathrm{clean\ target})}.
+\]
+The clean target has zero normal variance up to rounding. Projection onto the nearest turn gives a mean noisy-target variance of \input{tables/normal_target.tex}, close to the injected $0.14^2=0.01960$. A response of 100\% reproduces the added thickness. Responses above 100\% amplify it.
+\tab{normal_metrics}
+\capline{Means across training seeds 42, 137 and 271. For each seed, all methods and both conditions use the same 2048 fresh Gaussian sources and ULA innovations. We start one chain per source at that source, use $\eta=2.5\times10^{-5}$ for 320,000 updates and evaluate 131,072 independent target observations. Every bin has a sample variance in every test run.}
+\sub{Response by training seed (\%)}
+\tab{normal_seeds}
+\input{tables/ula_noise_comparison.tex}
+\plot{ula_noise_profile.pdf}
+\capline{Local variances averaged across three seeds. The clean panel uses a logarithmic scale above $10^{-5}$ and a linear scale near zero. The noisy panel is linear. Projected angle increases from the inner to the outer end.}
+\clearpage
+\heading{Algorithm for measuring normal variance}\label{normal:algorithm}
+Given generated endpoints $y_i$ and the known clean spiral $c(t)$, the estimator returns 24 local variances and their mean $V_\perp$. The same procedure applies to independent targets and ULA outputs.
+
+\textbf{1. Project each endpoint onto the spiral.} Find $t_i^*\approx\arg\min_{a\le t\le b}\|y_i-c(t)\|^2$, with $a=1.5\pi$ and $b=4.5\pi$. Initialize at the nearest of 8193 curve nodes equally spaced in $t$. Refine with three Newton steps on the squared distance, clipping $t$ to $[a,b]$ after each step.
+
+\textbf{2. Measure the signed offset.} With $v=c'(t_i^*)$, form the unit normal $n_i=(v_2,-v_1)/\|v\|$ and compute $r_i=(y_i-c(t_i^*))^\top n_i$. Retain $a+10^{-8}<t_i^*<b-10^{-8}$ for the variance. Record the excluded fraction.
+
+\textbf{3. Center within each angular bin.} Split $[a,b]$ into 24 equal intervals and group by $t_i^*$. For the $N_j$ endpoints in bin $j$, compute
+\[
+ \bar r_j=\frac{1}{N_j}\sum_{i\in j}r_i,\qquad
+ s_j^2=\frac{1}{N_j-1}\sum_{i\in j}(r_i-\bar r_j)^2.
+\]
+Centering measures the width around each local mean. A displacement of that mean is a separate bias.
+
+\textbf{4. Average over the spiral.} Compute $V_\perp=\frac{1}{24}\sum_{j=1}^{24}s_j^2$. The full score requires at least two interior endpoints in every bin. The test archives each bin's mass, mean offset and sample variance.
+
+\plot{ula_variance_algorithm.pdf}
+\capline{Worked example from the noisy SU-VarEOT checkpoint, seed 42, using all 2048 ULA endpoints. A highlights bin 12 ($2.875\pi\le t^*<3\pi$). B rotates the segment into local coordinates and shows two measured offsets. C centers the offsets within bin 12. D marks its variance and the equal-weight mean across all bins.}
+\clearpage
+\heading{Why the coarse sampler reversed the sign}
+\input{tables/ula_noise_sign.tex}
+\sub{Holding chain time fixed while halving the step}
+\tab{ula_noise_step}
+\capline{Seed 42, 1024 separate validation sources. Step sizes $25$ and $12.5$ in units of $10^{-6}$ require 320,000 and 640,000 updates to reach time eight. Clean and noisy chains at each step use common random numbers. Between step sizes the discrete innovations do not form a coupled Brownian path.}
+\input{tables/ula_noise_refinement.tex}
+\sub{Changing chain time at the primary step}
+\tab{ula_noise_time}
+\capline{Clean / noisy $V_\perp$, three-seed means on test inputs. Each column uses the corresponding prefix of the same chain.}
+\sub{Angular coverage and endpoint projection}
+\tab{ula_noise_coverage}
+\capline{Minimum interior count across all 24 bins, seeds and conditions. TV is total variation in percent between the 24 projected bin frequencies and the uniform target frequencies. Ends gives the percentage projected onto either end. Coverage and thickness describe different properties of the output.}
+\input{tables/ula_noise_missing.tex}
+
+Neural fits used $\varepsilon=1$, $K=32$, two networks of width 256 and 12,000 updates. SU used $\tau=4$. For each neural method, three of three noisy fits and zero of three clean fits met the training stability criterion at the fixed budget. These comparisons describe finite-training checkpoints and finite chains. 
+\clearpage
+\heading{Conditional plans from ULA}
+\sub{Training on the clean spiral}
+\plot{ula_plan_clean.pdf}
+\sub{Training with normal noise}
+\plot{ula_plan_noisy.pdf}
+\capline{Seed 42. Each row shows 1000 held-out source and target points and 1000 generated endpoints per method. Each green diamond identifies a fixed Gaussian source, joined to ten red endpoints from independent chains at that source. Straight lines connect initial and final positions. The panels within each row use common axes.}
+\sub{How often does an endpoint fall in a low-density region?}
+\tab{normal_density}
+\capline{A 24-component full-covariance Gaussian mixture was fitted to 12,288 independent clean spiral points, with covariance ridge $0.03^2 I$. The fifth percentile on 65,536 further clean points gives one fixed cutoff for all rows. Percentages include every endpoint and reflect both thickness and occupancy along the curve.}
+U-LightOT uses its frozen 20-component model after 40,000 updates, source penalty one and target penalty four. To compare all methods under ULA, we use the conditional score $x/\varepsilon+\nabla_y\log v(y)$ for this model, where $v$ is its fitted Gaussian mixture potential. The implementation checks this score against automatic differentiation of the authors' log potential. All three methods use the same ULA time, step and initialization.
+\end{document}

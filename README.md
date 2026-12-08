@@ -45,42 +45,84 @@ $$y_{s+1}=y_s+\frac{\eta}{\varepsilon}\left(x-y_s-\tau\nabla g_\theta(y_s)\right
 ULA is approximate: its step size and number of steps must be evaluated for
 each dataset and potential geometry.
 
-## Benchmarks and evaluation
+## Swiss roll
 
-VaSUOT is evaluated on three two-dimensional synthetic settings and one latent
-image-translation setting:
+The active experiment compares SU-VarEOT, balanced VarEOT and Light Unbalanced
+Optimal Transport on Gaussian-to-noisy-Swiss-roll transport. The study measures
+energy distance to the target and the mean trace of the conditional covariance.
+Main results use three seeds. Controlled one-factor ablations use seed 42. The SU-VarEOT target-penalty sweep also covers all three training seeds.
+See the [English report](experiments/synthetic_report/report.pdf),
+[standalone LaTeX source](experiments/synthetic_report/report-source.zip) and
+[executed notebook](experiments/gaussian_to_swiss_roll/gaussian_to_swiss_roll.ipynb).
 
-- **Class-imbalanced Gaussian mixtures:** tests how the target KL relaxation
-  changes transported component masses.
-- **Target outlier contamination:** tests whether the solver avoids assigning
-  excessive mass to a distant target outlier.
-- **Gaussian to Swiss Roll:** tests complex transport geometry and conditional
-  stochasticity.
-- **FFHQ ALAE latent translation:** evaluates unpaired attributes such as
-  Male to Female and Adult to Child after decoding transported latents.
+The [per-seed results](experiments/gaussian_to_swiss_roll/results/study/comparison.csv),
+[regularization, proposal and width ablations](experiments/gaussian_to_swiss_roll/results/study/protocol_ablation.csv)
+and [frozen-model ULA ablations](experiments/gaussian_to_swiss_roll/results/study/protocol_ula.csv)
+contain machine-readable measurements. Numerical transport references serve
+the internal optimization checks. U-LightOT uses the authors' diagonal
+Gaussian mixtures and draws conditionals directly on the same input points.
 
-Common metrics are paired transport cost, empirical target $W_2$, barycentric
-projection error against a numerical reference, solver/inference runtime, and
-peak memory. Synthetic experiments additionally report component mass, outlier
-mass, Energy Distance, and conditional variance. Latent image translation uses
-FID and LPIPS alongside runtime.
+### Reproduce
 
-The primary baselines are semi-unbalanced Sinkhorn, implemented with POT as a
-discrete numerical reference, and SU-EgNOT, an MCMC-trained neural solver for
-the same semi-unbalanced objective. Image translation also compares against
-the original balanced VarEOT setup. Main results are aggregated over independent
-random seeds; ablations vary $\tau$, $\varepsilon$, the Monte Carlo count $K$,
-network width, and ULA hyperparameters.
+From the repository root, the following commands reproduce the benchmark.
+The neural variational fits require CUDA. The archived potentials can be
+used directly for evaluation. The standalone LaTeX bundle also builds
+independently of Python.
 
-## Code layout
+```sh
+uv sync --locked
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+uv run --locked python experiments/synthetic_suite.py gaussian_to_swiss_roll
+uv run --locked python experiments/synthetic_evaluation.py gaussian_to_swiss_roll
+uv run --locked python experiments/transport_optimality.py assess
+uv run --locked python experiments/transport_optimality.py replay
+uv run --locked python experiments/transport_validation.py tune
+uv run --locked python experiments/transport_validation.py test
+uv run --locked python experiments/light_benchmark.py
+uv run --locked python experiments/four_ablation.py
+uv run --locked python experiments/swiss_study.py train
+uv run --locked python experiments/swiss_study.py measure
+uv run --locked python experiments/swiss_study.py ula
+uv run --locked python experiments/swiss_region_mass.py sample
+uv run --locked python experiments/swiss_region_mass.py integrate
+```
 
-- src/config.py - typed experiment configuration.
-- src/models.py - scalar networks for $g_\theta$ and $\xi_\phi$.
-- src/samplers.py - independent empirical and synthetic samplers.
-- src/objectives.py - SU-VarEOT variational objective and diagnostics.
-- src/trainer.py - optimization, safeguards, and EMA potential.
-- src/inference.py - ULA conditional sampling and diagnostics.
-- notebooks/ - original Swiss Roll, MSCI, and ALAE experiments.
+[Project protocol](docs/vaSUOT_Project.pdf)
 
-The source modules form a shared solver layer; experiment-specific preprocessing
-and evaluation remain outside this core.
+### Confirmatory between-turn comparison
+
+The primary score is the absolute error in the fraction of outputs lying between two turns and at least 0.16 from the noiseless curve, in percentage points. The held-out target fraction is estimated separately for each seed. The three historical seeds form a pilot; the fixed confirmation set uses eight new training seeds. SU-VarEOT uses target penalty four, balanced VarEOT uses the unit-entropy main configuration, and U-LightOT uses 20 components and 20,000 updates. A secondary U-LightOT fit fixes its source penalty at one and raises its target penalty to four. Neural ULA is held at 3200 steps of 0.0025. All methods receive the same Gaussian sources per seed. The two primary superiority tests use paired, one-sided exact sign tests with Holm correction at 0.05. Alternative band widths and conditional-law integrations are sensitivity checks.
+
+```sh
+set -- 1009 1013 1019 1021 1031 1033 1039 1049
+for method in SU-VarEOT VarEOT U-LightOT U-LightOT-tau4; do
+    uv run --locked python experiments/swiss_gap_comparison.py train "$method" "$@"
+    uv run --locked python experiments/swiss_gap_comparison.py evaluate "$method" "$@"
+done
+for method in SU-VarEOT VarEOT U-LightOT; do
+    uv run --locked python experiments/swiss_gap_comparison.py evaluate "$method" 42 137 271
+done
+uv run --locked python experiments/swiss_gap_comparison.py summarize
+uv run --locked python experiments/swiss_gap_formulations.py reference
+uv run --locked python experiments/swiss_gap_formulations.py learned
+uv run --locked python experiments/swiss_gap_formulations.py budget
+for method in SU-VarEOT VarEOT U-LightOT; do
+    uv run --locked python experiments/swiss_normal_noise.py "$method" 42 137 271
+    uv run --locked python experiments/swiss_normal_noise.py "$method" 42 137 271 --evaluate
+    uv run --locked python experiments/swiss_normal_noise.py "$method" 42 137 271 --law
+done
+uv run --locked python experiments/swiss_normal_noise.py validate-clean-ula
+uv run --locked python experiments/swiss_normal_noise.py summarize
+for stage in small default validation half aggregate; do
+    uv run --locked python experiments/swiss_noise_ula.py "$stage"
+done
+uv run --locked python experiments/synthetic_report/prepare.py
+uv run --locked python experiments/common/execute.py
+(cd experiments/synthetic_report && pdflatex -halt-on-error report.tex && pdflatex -halt-on-error report.tex)
+```
+
+### Normal-direction noise on the spiral
+
+The paired experiment uses a clean spiral and the same spiral perturbed by Gaussian noise of standard deviation 0.14 along its normal. Three matched training seeds per method give six checkpoints each. At test time SU-VarEOT, VarEOT and U-LightOT all use ULA from the same 2048 Gaussian sources per seed. The primary step is 0.000025 for 320,000 updates. Step halving uses 1024 separate validation sources at seed 42. Every method runs to Langevin times 2, 4 and 8. U-LightOT uses the score of its tilted mixture conditional. The primary variance requires at least two interior endpoints in each of 24 angular bins.
+
+[ULA responses by seed](experiments/gaussian_to_swiss_roll/results/normal_noise/ula_test/primary.csv) · [Paired sensitivity results](experiments/gaussian_to_swiss_roll/results/normal_noise/ula_test/paired.csv) · [ULA endpoints, coverage and sensitivity metrics](experiments/gaussian_to_swiss_roll/results/normal_noise/ula_test/runs.csv) · [Normal curvature at the curve](experiments/gaussian_to_swiss_roll/results/normal_noise/ula_test/normal_curvature.csv) · [ULA report](experiments/synthetic_report/normal-noise-ula.pdf) · [LaTeX source](experiments/synthetic_report/normal-noise-ula-source.zip)
