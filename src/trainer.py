@@ -114,6 +114,8 @@ class VaSUOTTrainer:
         ema_momentum: float,
     ) -> "VaSUOTTrainer":
         """Construct a trainer and AdamW optimizer from repository configs."""
+        potential.to(training_config.device)
+        normalizer.to(training_config.device)
         optimizer = build_optimizer(
             list(potential.parameters()) + list(normalizer.parameters()), optimizer_config
         )
@@ -134,7 +136,9 @@ class VaSUOTTrainer:
         """EMA-smoothed potential to pass into ``ULASampler`` after fitting."""
         return self.ema_potential
 
-    def train_step(self, source_sampler: Sampler, target_sampler: Sampler) -> TrainStepMetrics:
+    def train_step(
+        self, source_sampler: Sampler, target_sampler: Sampler, *, target_batch_size: int | None = None
+    ) -> TrainStepMetrics:
         """Perform one joint update using fresh, independent draws from ``p0`` and ``p1``."""
         self.potential.train()
         self.normalizer.train()
@@ -142,13 +146,18 @@ class VaSUOTTrainer:
         self._synchronize_if_cuda()
         started_at = time.perf_counter()
         source = source_sampler.sample(self.batch_size, device=self.device)
-        target = target_sampler.sample(self.batch_size, device=self.device)
+        target_count = self.batch_size if target_batch_size is None else target_batch_size
+        target = target_sampler.sample(target_count, device=self.device)
 
         self.optimizer.zero_grad()
         objective_output = self.objective(source, target, self.potential, self.normalizer)
+        if not torch.isfinite(objective_output.loss):
+            raise FloatingPointError("Non-finite SU-VarEOT objective before optimizer update")
         objective_output.loss.backward()
 
         gradient_norm = self._gradient_norm_and_clip()
+        if not torch.isfinite(gradient_norm):
+            raise FloatingPointError("Non-finite gradient norm before optimizer update")
         self.optimizer.step()
         self._update_ema()
         self._synchronize_if_cuda()

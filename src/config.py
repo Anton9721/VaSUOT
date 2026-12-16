@@ -18,7 +18,7 @@ class ObjectiveConfig:
     eps: float = 0.1
     tau: float = 1.0
     num_noise_samples: int = 128
-    exp_clip: float | None = None
+    exp_clip: float | None = 20.0
 
 @dataclass
 class OptimizerConfig:
