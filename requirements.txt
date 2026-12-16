@@ -17,3 +17,6 @@ dlutils
 bimpy>=0.1.1
 dareblopy>=0.0.5
 geotorch
+pandas
+threadpoolctl
+jupyter
