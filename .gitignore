@@ -16,3 +16,6 @@ data/test_images.npy
 data/age.npy
 
 .venv/
+
+# Published FFHQ decoder used by the ALAE benchmark
+/ALAE/training_artifacts/ffhq/model_157.pth

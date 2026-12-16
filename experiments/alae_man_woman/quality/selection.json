@@ -1,0 +1,24 @@
+{
+  "winner": {
+    "recipe": "constant",
+    "kid": 0.0034901408119130117,
+    "fid": 28.882880035796376,
+    "tau": 256,
+    "updates": 20000,
+    "nfe": 1000,
+    "eta": 0.001,
+    "n": 1024,
+    "displacement": 23.276683807373047,
+    "lpips": 0.5273538877954707
+  },
+  "screened": 57,
+  "confirmed": 12,
+  "min_confirmation_fid": 28.68082763272031,
+  "rule": "Within 1% of the lowest confirmation FID, minimize LPIPS, then ULA steps.",
+  "refit_seeds": [
+    42,
+    137,
+    271
+  ],
+  "selection_train_seed": 42
+}
