@@ -1,23 +1,20 @@
 """Regression checks for the matched interturn score and the paired tests."""
 
-import sys
 import unittest
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
-from swiss_gap_comparison import BAL, LIGHT, MATCHED, SU, event_masks, paired_tests
-from swiss_region_mass import WIDTH, regions
-from swiss_gap_formulations import reference
+from experiments.gaussian_to_swiss_roll.swiss_gap_comparison import BAL, LIGHT, MATCHED, SU, event_masks, paired_tests
+from experiments.gaussian_to_swiss_roll.swiss_region_mass import WIDTH, regions
+from experiments.gaussian_to_swiss_roll.swiss_gap_formulations import reference
 
 
 class ComparisonTest(unittest.TestCase):
     def test_separable_reference_against_dense_plan(self):
-        from synthetic_reference import EXTENT, GridPlan, densities
-        from synthetic_suite import NOISE, SWISS
-        from transport_validation import grid
+        from experiments.gaussian_to_swiss_roll.synthetic_reference import EXTENT, GridPlan, densities
+        from experiments.gaussian_to_swiss_roll.synthetic_suite import NOISE, SWISS
+        from experiments.gaussian_to_swiss_roll.transport_validation import grid
 
         n = 32
         rows = {r["method"]: r for r in reference(n, EXTENT)}

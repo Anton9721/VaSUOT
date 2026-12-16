@@ -1,12 +1,9 @@
-from pathlib import Path
-import sys
 import unittest
 
 import numpy as np
 from scipy.special import ndtr
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
-from swiss_region_mass import centerline, marginal, regions
+from experiments.gaussian_to_swiss_roll.swiss_region_mass import centerline, marginal, regions
 
 
 class SwissRegionsTest(unittest.TestCase):

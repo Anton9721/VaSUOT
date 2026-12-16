@@ -1,17 +1,14 @@
 """Cross-check the continuous-entropy cell volumes of the two-marginal benchmark."""
 
-from pathlib import Path
-import sys
 import unittest
 
 import numpy as np
 import ot
 from scipy.spatial.distance import cdist
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
-from light_benchmark import native_reference
-from synthetic_suite import SWISS
-from transport_validation import task_event
+from experiments.gaussian_to_swiss_roll.light_benchmark import native_reference
+from experiments.gaussian_to_swiss_roll.synthetic_suite import SWISS
+from experiments.gaussian_to_swiss_roll.transport_validation import task_event
 
 
 class LightReferenceTest(unittest.TestCase):

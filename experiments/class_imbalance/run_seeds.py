@@ -36,7 +36,7 @@ def main():
     args = parser.parse_args()
     for seed in dict.fromkeys(args.seeds):
         for name in NOTEBOOKS:
-            path = HERE / f"{name}.ipynb"
+            path = HERE / "notebooks" / f"{name}.ipynb"
             source = notebook_source(path, seed)
             compile(source, str(path), "exec")
             print(f"[{path.name} | seed={seed}]", flush=True)

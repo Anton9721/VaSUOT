@@ -1,13 +1,10 @@
 """Normal displacement, local variance and coverage of the known spiral."""
 
-import sys
 import unittest
-from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
-from swiss_normal_geometry import (
+from experiments.gaussian_to_swiss_roll.swiss_normal_geometry import (
     BINS,
     FIRST,
     LAST,

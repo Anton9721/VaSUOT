@@ -1,14 +1,11 @@
 """Check the separable Sinkhorn reference against a direct 2D POT solve."""
-from pathlib import Path
-import sys
 import unittest
 
 import numpy as np
 import ot
 from scipy.stats import multivariate_normal
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments" / "common"))
-from reference import Reference, SIGMA, SOURCE, TARGET
+from experiments.gaussian_to_swiss_roll.reference import Reference, SIGMA, SOURCE, TARGET
 
 
 class GridReferenceTest(unittest.TestCase):

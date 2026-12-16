@@ -1,15 +1,12 @@
 """Numerical regressions for equations (30), (32), (34) and shared covariance."""
 import math
-import sys
 import unittest
-from pathlib import Path
 
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from inference import ULASampler
-from objectives import SemiUnbalancedVarEOTObjective
-from samplers import GaussianMixtureSampler
+from vasuot.inference import ULASampler
+from vasuot.objectives import SemiUnbalancedVarEOTObjective
+from vasuot.samplers import GaussianMixtureSampler
 
 
 class MethodTest(unittest.TestCase):

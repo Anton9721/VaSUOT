@@ -1,21 +1,18 @@
 """Regression checks for new Gaussian and spiral benchmark definitions."""
 
-from pathlib import Path
-import sys
 import unittest
 
 import numpy as np
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
-from synthetic_suite import OUT, SWISS, IMB, NOISE, HIGH, BOUNDARY, samplers
-from synthetic_reference import GridPlan
-from reference import Reference
+from experiments.gaussian_to_swiss_roll.synthetic_suite import OUT, SWISS, IMB, NOISE, HIGH, BOUNDARY, samplers
+from experiments.gaussian_to_swiss_roll.synthetic_reference import GridPlan
+from experiments.gaussian_to_swiss_roll.reference import Reference
 
 
 class SyntheticProtocolTest(unittest.TestCase):
     def test_grid_certificate_at_optimum_and_after_constant_shift(self):
-        from transport_optimality import Certificate
+        from experiments.gaussian_to_swiss_roll.transport_optimality import Certificate
         for balanced in (False, True):
             audit = Certificate(OUT, 1, 1, NOISE, 20, balanced)
             values = np.zeros(len(audit.nodes))
@@ -29,7 +26,7 @@ class SyntheticProtocolTest(unittest.TestCase):
                 self.assertLess(result['conditional_kl'], 1e-8)
 
     def test_observing_steps_preserves_ula_endpoint(self):
-        from inference import ULASampler
+        from vasuot.inference import ULASampler
         sampler = ULASampler(eps=1, tau=1, step_size=.04, num_steps=9)
         x = torch.zeros(3, 2)
         potential = lambda y: y.square().sum(-1)
@@ -57,7 +54,7 @@ class SyntheticProtocolTest(unittest.TestCase):
         torch.testing.assert_close(y2 - y0, 2 * (y1 - y0))
 
     def test_ratio_head_has_finite_tail_gradient(self):
-        from synthetic_suite import potential_model, Run
+        from experiments.gaussian_to_swiss_roll.synthetic_suite import potential_model, Run
 
         model = potential_model(Run(g_width=8))
         head = model.network[-1]
@@ -73,7 +70,7 @@ class SyntheticProtocolTest(unittest.TestCase):
         )
 
     def test_mh_chain_gaussian_conditional(self):
-        from mcmc_baseline import ConditionalChain
+        from experiments.gaussian_to_swiss_roll.mcmc_baseline import ConditionalChain
 
         # A quadratic potential gives a Gaussian conditional with known moments.
         chain = ConditionalChain(lambda y: 0.5 * y.square().sum(-1, keepdim=True), 1.0, 1.0)

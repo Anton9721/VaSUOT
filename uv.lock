@@ -190,6 +190,18 @@ wheels = [
 ]
 
 [[package]]
+name = "geotorch"
+version = "0.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "torch" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a8/f7/6d585d2fb32607411589e442e1674247f0811170f09e5d8d83c051116b31/geotorch-0.4.0.tar.gz", hash = "sha256:104ae1e5da30ff7a2684369606fdd1bdac2715a1af307e27a702ea2433af0da9", size = 27547, upload-time = "2026-06-06T21:05:11.328Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d4/1a/09f3b52c95045d1572f2898d21d87a6f89fa5f8b6fb1a1af59084774576f/geotorch-0.4.0-py3-none-any.whl", hash = "sha256:1fade9cc732f696579f606d10906df07a8559863a40e0ca4329139a38ddd310a", size = 38187, upload-time = "2026-06-06T21:05:09.691Z" },
+]
+
+[[package]]
 name = "ipykernel"
 version = "7.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -825,6 +837,15 @@ wheels = [
 ]
 
 [[package]]
+name = "threadpoolctl"
+version = "3.8.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/56/97/b4748951a683e369513691c8eea33d100298d556308dcb0ab66b132a67f0/threadpoolctl-3.8.0.tar.gz", hash = "sha256:01080674ad7ac6182429c918a79de92da789bb448acc02fc0b620b1abd6b6137", size = 39424, upload-time = "2026-11-05T11:08:51.112Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/54/1b/831f2de4840a25db1dd7b1afea433ccafe6bb10aca07e13264f2079462d0/threadpoolctl-3.8.0-py3-none-any.whl", hash = "sha256:f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da", size = 32091, upload-time = "2026-11-05T11:08:49.773Z" },
+]
+
+[[package]]
 name = "torch"
 version = "2.11.0+cu128"
 source = { registry = "https://download.pytorch.org/whl/cu128" }
@@ -896,8 +917,9 @@ wheels = [
 [[package]]
 name = "vasuot"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
+    { name = "geotorch" },
     { name = "ipykernel" },
     { name = "matplotlib" },
     { name = "nbclient" },
@@ -908,11 +930,13 @@ dependencies = [
     { name = "pot" },
     { name = "psutil" },
     { name = "scipy" },
+    { name = "threadpoolctl" },
     { name = "torch" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "geotorch" },
     { name = "ipykernel" },
     { name = "matplotlib" },
     { name = "nbclient" },
@@ -923,6 +947,7 @@ requires-dist = [
     { name = "pot", specifier = ">=0.9.5" },
     { name = "psutil" },
     { name = "scipy" },
+    { name = "threadpoolctl" },
     { name = "torch", specifier = "==2.11.0", index = "https://download.pytorch.org/whl/cu128" },
 ]
 

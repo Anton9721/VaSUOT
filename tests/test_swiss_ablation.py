@@ -1,15 +1,12 @@
 """Check the direct conditional sampler used to isolate training ablations."""
-from pathlib import Path
-import sys
 import unittest
 
 import numpy as np
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
-from synthetic_suite import BAL, SU, Run
-from swiss_study import quadrature_draws
-from metrics import conditional_variance
+from experiments.gaussian_to_swiss_roll.synthetic_suite import BAL, SU, Run
+from experiments.gaussian_to_swiss_roll.swiss_study import quadrature_draws
+from vasuot.metrics import conditional_variance
 
 
 class SwissAblationTest(unittest.TestCase):

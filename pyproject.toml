@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "vasuot"
 version = "0.1.0"
@@ -7,10 +11,13 @@ dependencies = [
     "torch==2.11.0",
     "numpy", "scipy", "POT>=0.9.5", "matplotlib", "pandas",
     "nbformat", "nbclient", "ipykernel", "psutil", "pillow",
+    "geotorch", "threadpoolctl",
 ]
 
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.uv]
-package = false
 environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
 
 [tool.uv.sources]
