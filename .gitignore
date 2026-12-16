@@ -7,10 +7,15 @@ __pycache__/
 
 # Excluded from repo
 EgEOT_ALAE/
-src/
 vareot_archive.tar.gz
 checkpoints/
 data/gender.npy
 data/latents.npy
 data/test_images.npy
 data/age.npy
+
+.venv/
+ALAE/training_artifacts/ffhq/model_157.pth
+/runs/
+/experiments/target_outlier_contamination/target_outlier_cuda_outputs/
+*.egg-info/
