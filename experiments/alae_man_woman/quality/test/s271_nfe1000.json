@@ -1,0 +1,17 @@
+{
+  "seed": 271,
+  "tau": 256,
+  "updates": 20000,
+  "training_recipe": "constant",
+  "nfe": 1000,
+  "eta": 0.001,
+  "sources": 4351,
+  "target_count": 5572,
+  "ula_seconds": 20.01417491096072,
+  "predicted_target_fraction": 0.6605378074005975,
+  "source_age_group_preservation": 0.8383397050791916,
+  "age_eligible_sources": 3662,
+  "fid": 25.646249678017597,
+  "original_lpips_mean": 0.600405485354937,
+  "original_lpips_count": 130
+}

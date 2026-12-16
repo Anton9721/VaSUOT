@@ -1,0 +1,45 @@
+{
+  "method": "SU-VarEOT",
+  "task": "FFHQ Man\u2192Woman",
+  "eps": 1.0,
+  "tau": 16.0,
+  "K": 256,
+  "seed": 42,
+  "hidden": [
+    256,
+    256,
+    256
+  ],
+  "training": {
+    "num_steps": 5000,
+    "batch_size": 256,
+    "device": "cuda",
+    "seed": 42,
+    "log_every": 100,
+    "validate_every": 500,
+    "checkpoint_every": 1000,
+    "track_peak_memory": true
+  },
+  "optimizer": {
+    "name": "adamw",
+    "learning_rate": 0.0003,
+    "betas": [
+      0.7,
+      0.8
+    ],
+    "weight_decay": 0.0001,
+    "grad_clip_norm": 100000.0
+  },
+  "ema": 0.999,
+  "exp_clip": 30,
+  "train_counts": [
+    26732,
+    32816
+  ],
+  "test_counts": [
+    4351,
+    5572
+  ],
+  "gpu": "NVIDIA GeForce RTX 2060 SUPER",
+  "torch": "2.11.0+cu128"
+}
