@@ -1,0 +1,176 @@
+\clearpage
+\subsection{Attribute Translation in ALAE Latent Space}
+\label{sec:alae-results}
+
+The training set contains 38,382 young faces and 10,869 adult faces.
+The fraction labelled male rises from $39.5\%$ to $67.0\%$ between
+these groups. Matching the adult marginal exactly would therefore
+conflict with preserving the gender composition of the young sources.
+We measure these two objectives separately using the classifiers from
+Section~\ref{sec:image_translation}.
+
+\paragraph{Matched training and sampling.}
+Each run uses 20,000 updates with independent batches of 256 codes per
+domain and $\varepsilon=1$. Both variational methods use two MLPs with
+three 256-unit SiLU hidden layers, $K=256$ Gaussian samples per source,
+AdamW with default learning rate $3\cdot10^{-4}$ and a moving-average potential
+(decay $0.999$). U-LightOT uses ten diagonal Gaussian components per
+potential. SU-VarEOT penalizes the target marginal only, whereas U-LightOT
+uses the stated $\tau$ on both marginals. Balanced VarEOT has no $\tau$.
+For all methods we start ULA at the source, take 1,000 steps of size
+$10^{-3}$ and share the Gaussian innovations. This evaluates U-LightOT
+under the same sampling budget, rather than its direct mixture sampler.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{alae-accuracy.pdf}
+\caption{Target accuracy versus attribute retention on FFHQ, following
+Fig.~3 in~\cite{lightuot}. The horizontal axis measures target membership and the vertical axis measures retention of the other attribute (Section~\ref{sec:image_translation}). Higher is better on both axes.
+Lines join the three penalties in increasing order for training seed 42.
+The axes vary across tasks.}
+\label{fig:alae-accuracy}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Test accuracy (\%). The four tasks use 6,544, 1,651, 4,351
+and 5,572 sources, respectively. Bold marks each column maximum.
+The VarEOT entry for Woman $\to$ Man uses the refit described below.}
+\label{tab:alae-accuracy}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lr rr rr rr rr@{}}
+\toprule
+& & \multicolumn{2}{c}{Young $\to$ Adult} & \multicolumn{2}{c}{Adult $\to$ Young} & \multicolumn{2}{c}{Man $\to$ Woman} & \multicolumn{2}{c}{Woman $\to$ Man} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Method & $\tau$ & Target & Keep & Target & Keep & Target & Keep & Target & Keep \\
+\midrule
+VarEOT & -- & 46.55 & 83.45 & 92.73 & 68.50 & 67.96 & 88.51 & 23.71 & \textbf{92.50} \\
+\midrule
+U-LightOT & 16 & 47.75 & 83.99 & 65.23 & 82.92 & 63.85 & 85.84 & 45.60 & 91.10 \\
+ & 64 & 71.13 & 81.14 & 79.71 & 81.41 & 81.45 & 84.00 & 62.29 & 89.41 \\
+ & 256 & 82.30 & 77.37 & 89.34 & 76.62 & \textbf{89.77} & 82.74 & 73.87 & 87.42 \\
+\midrule
+SU-VarEOT & 16 & 79.46 & \textbf{87.04} & 73.83 & \textbf{84.07} & 72.49 & 88.49 & \textbf{78.89} & 90.27 \\
+ & 64 & \textbf{93.96} & 83.86 & 68.14 & 83.89 & 61.94 & \textbf{88.83} & 66.17 & 88.53 \\
+ & 256 & 87.45 & 86.11 & \textbf{93.34} & 81.28 & 69.48 & 88.32 & 69.65 & 89.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Attribute trade-offs.}
+For Adult $\to$ Young, SU-VarEOT at $\tau=256$ retains gender on
+$81.28\%$ of inputs versus $68.50\%$ for VarEOT, at similar target
+accuracy ($93.34\%$ versus $92.73\%$).
+
+For Young $\to$ Adult, raising $\tau$ from 16 to 64 gains 14.50
+percentage points in target accuracy at a cost of 3.18 points in
+retention. At 256 both effects weaken.
+
+For Man $\to$ Woman at $\tau=256$, U-LightOT attains higher
+target accuracy than SU-VarEOT ($89.77\%$ versus $69.48\%$) but
+retains age less often ($82.74\%$ versus $88.32\%$). For Woman $\to$ Man,
+SU-VarEOT at $\tau=16$ reaches $78.89\%$ Target and $90.27\%$ Keep.
+The refitted VarEOT retains age most often ($92.50\%$), but reaches
+the requested gender on only $23.71\%$ of inputs. High retention can
+therefore coincide with weak translation.
+
+\paragraph{Stability of the Woman $\to$ Man baseline.}
+The original VarEOT fit diverged. After additional optimization trials
+we used a cosine learning-rate schedule from $8\cdot10^{-7}$ to
+$8\cdot10^{-8}$ for this cell only. The seed, sample budget and 20,000
+updates were unchanged. We capped each network's gradient norm at
+1,000. The largest observed norm was 12.77, so the cap was inactive.
+On 512 fixed training inputs with matched ULA noise, mean output
+displacement relative to the preceding mean output norm was $0.38\%$
+from 16,000 to 18,000 updates and $0.27\%$ from 18,000 to 20,000.
+This checks numerical stability only. The small learning rate may
+leave VarEOT undertrained. U-LightOT also had large final losses at
+$\tau=16$ despite rescaling for stable gradient clipping. The sweep
+uses one seed and does not estimate variability across fits.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{alae-translations.jpg}
+\caption{Paired examples from the scored test draws at seed 42 and
+$\tau=256$ where applicable. ALAE shows reconstruction before transport.
+For each task we selected the two unused sources with the lowest
+reconstruction LPIPS among the first 300 test photographs, independently
+of translation quality. Decoder noise is held fixed within each column.
+The third column illustrates a change in eyewear despite the age-only task.}
+\label{fig:alae-translations}
+\end{figure}
+
+\paragraph{Validation and refitting.}
+On Man $\to$ Woman we reserved two disjoint validation sets from the
+training split. We screened 57 SU-VarEOT configurations by kernel
+Inception distance on 512 examples per domain and evaluated 12 finalists
+on 1,024 further examples per domain. Among configurations within
+$1\%$ of the lowest validation FID, we minimized reconstruction-to-output
+LPIPS, breaking ties by fewer ULA steps. This selected $\tau=256$,
+20,000 updates and 1,000 ULA steps. We then refitted all three methods
+on the full training split with seeds 42, 137 and 271. The baselines
+share the selected sampling settings and received no separate tuning.
+
+\paragraph{Image quality on Man $\to$ Woman.}
+We decode all 4,351 translated codes and 5,572 target codes with the same
+frozen ALAE. Fr\'echet Inception Distance (FID)~\cite{fid} compares the
+means and covariances of 2,048-dimensional Inception pool3 features of
+the two decoded sets. For all 130 source photographs available among the
+first 300 test entries, we compute AlexNet LPIPS~\cite{lpips} (v0.1)
+between the original and the translation at $1024\times1024$. The
+original-to-reconstruction LPIPS is 0.547. A small input distance can
+also result from failing to change the requested attribute.
+
+\begin{table}[H]
+\centering
+\caption{Man $\to$ Woman after full-data refitting. Mean $\pm$ sample
+standard deviation over seeds 42, 137 and 271 in that order. Mean training times were measured
+on an RTX 2060 SUPER with some concurrent evaluation.}
+\label{tab:alae-image}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccr}
+\toprule
+Method & FID $\downarrow$ & LPIPS $\downarrow$ & FID by seed & Min./fit \\
+\midrule
+VarEOT & $15.78\pm5.30$ & $0.611\pm0.009$ & 19.02, 18.65, 9.66 & 11.7 \\
+U-LightOT & $28.04\pm0.34$ & $0.6260\pm0.0003$ & 27.95, 27.76, 28.41 & 2.5 \\
+SU-VarEOT & $23.11\pm7.51$ & $0.604\pm0.005$ & 14.66, 29.03, 25.65 & 11.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+VarEOT achieves the lowest mean FID, while SU-VarEOT has the lowest
+mean LPIPS. The SU-VarEOT seed range of 14.66--29.03 in FID cautions
+against drawing conclusions from one run. To isolate sampling sensitivity, we
+froze the seed-42 SU-VarEOT model and kept the product of step size and
+step count equal to one. The two-step chain achieves a lower FID but
+changes the original image more than the 1,000-step chain, as measured
+by LPIPS.
+
+\begin{table}[H]
+\centering
+\caption{ULA sensitivity on Man $\to$ Woman for a single frozen fit.
+Time covers sampling all 4,351 codes and excludes image decoding.}
+\label{tab:alae-ula}
+\begin{tabular}{rrrrr}
+\toprule
+Steps & Step size & FID & LPIPS & Time (s) \\
+\midrule
+2 & 0.5 & 10.60 & 0.628 & 0.046 \\
+10 & 0.1 & 14.38 & 0.610 & 0.175 \\
+1,000 & 0.001 & 14.66 & 0.609 & 19.713 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{alae-conditional.png}
+\caption{Conditional variability for three Man $\to$ Woman test inputs
+selected by reconstruction error. Each method generates three draws per
+input using matched ULA innovations. Within a row the decoder noise is
+fixed, so differences between draws come from latent sampling.}
+\label{fig:alae-conditional}
+\end{figure}

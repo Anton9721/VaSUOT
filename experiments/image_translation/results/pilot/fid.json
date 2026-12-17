@@ -1,0 +1,11 @@
+{
+  "metric": "pytorch-fid pool3 (2048), FFHQ 1024px \u2192 bilinear 299px",
+  "translated_count": 4351,
+  "target_reconstruction_count": 5572,
+  "fid_by_nfe": {
+    "1000": 31.724417013138975,
+    "10": 30.940380510190636,
+    "2": 26.948747073908834
+  },
+  "elapsed_s": 513.4831759899971
+}

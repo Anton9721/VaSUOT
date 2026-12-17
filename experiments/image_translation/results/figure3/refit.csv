@@ -1,0 +1,2 @@
+direction,method,tau,seed,n,target_pct,keep_pct,target_count,keep_count,updates,batch,epsilon,ula_steps,eta,lr,final_lr,clip_norm,beta2,checkpoint,seconds
+Woman_Man,VarEOT,,42,5572,23.707824838478107,92.49820531227566,1321,5154,20000,256,1.0,1000,0.001,8e-07,8e-08,1000.0,0.8,checkpoints/alae_figure3/Woman_Man/cosine_8e-7_clip1000/VarEOT_s42.pt,406.35845676698955
