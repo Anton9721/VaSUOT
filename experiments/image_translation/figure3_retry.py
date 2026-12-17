@@ -2,12 +2,12 @@
 
 import json
 
-import baseline_fit
+from . import baseline_fit
 import numpy as np
 import pandas as pd
 import torch
-from figure3_eval import Classifier, score
-from figure3_train import CACHE, DATA, OUT, ROOT, SEED, STEPS, indices
+from .figure3_eval import Classifier, score
+from .figure3_train import CACHE, DATA, OUT, ROOT, SEED, STEPS, indices
 
 DIRECTION = "Woman_Man"
 LR = 1e-4

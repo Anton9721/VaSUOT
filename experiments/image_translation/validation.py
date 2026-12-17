@@ -8,13 +8,12 @@ import lpips
 import numpy as np
 import torch
 import torch.nn.functional as F
-from evaluate import SEED, SETTINGS, decode, load_decoder
+from .evaluate import SEED, SETTINGS, decode, load_decoder
 from pytorch_fid.inception import InceptionV3
 from scipy.linalg import svdvals
-from tune import CACHE, DATA, EPS, PENALTIES, STEPS, STUDY, folds, network, run_dir
+from .tune import CACHE, DATA, EPS, PENALTIES, STEPS, STUDY, folds, network, run_dir
 
-# isort: split
-from inference import ULASampler
+from vasuot.inference import ULASampler
 
 
 def atomic(path, result):

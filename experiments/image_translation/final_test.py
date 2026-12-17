@@ -10,17 +10,16 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
-from attributes import assess, classifier, rates, target_values
-from evaluate import SEED, SETTINGS, decode, image, load_decoder, panel
-from fid import frechet_distance
+from .attributes import assess, classifier, rates, target_values
+from .evaluate import SEED, SETTINGS, decode, image, load_decoder, panel
+from .fid import frechet_distance
 from PIL import Image
 from pytorch_fid.inception import InceptionV3
-from train import DATA, EPS, OUT, ROOT, UPDATES, data, network
-from tune import CACHE, STUDY, run_dir
-from validation import atomic
+from .train import DATA, EPS, OUT, ROOT, UPDATES, data, network
+from .tune import CACHE, STUDY, run_dir
+from .validation import atomic
 
-# isort: split
-from inference import ULASampler
+from vasuot.inference import ULASampler
 
 
 class Test:

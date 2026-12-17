@@ -9,8 +9,8 @@ The [stability check](stability.csv) uses the same 512 training inputs and ULA n
 After the original sweep below, run these commands from the repository root to reproduce the paper results.
 
 ```sh
-.venv/bin/python experiments/alae_man_woman/figure3_stability.py
-.venv/bin/python experiments/alae_man_woman/paper_assets.py
+uv run --locked --extra image-translation python -m experiments.image_translation.figure3_stability
+uv run --locked --extra image-translation python -m experiments.image_translation.paper_assets
 ```
 
 ## Original sweep
@@ -41,18 +41,20 @@ The [authors' notebook](https://github.com/milenagazdieva/LightUnbalancedOptimal
 
 The original Woman → Man VarEOT fit fully saturated its partition exponential by update 13,250. Its final translated codes had mean norm 136 million versus about 21 at input. We keep the raw accuracies in the CSV, mark the point with a cross on a broken vertical axis and exclude it from performance conclusions. Predicting male and adult on every input gives a meaningless 100% target and 10.43% keep on this cohort.
 
-A [separate diagnostic refit](retry.csv) used 20,000 updates with the same seed and learning rate reduced from 0.0003 to 0.0001. The final partition clipping fraction was zero and mean output norm 39.62. Its 87.22% target and 11.74% keep indicate very poor age retention. This extra fit does not replace the original observation. To reproduce it, run `.venv/bin/python experiments/alae_man_woman/figure3_retry.py` after the main sweep.
+A [separate diagnostic refit](retry.csv) used 20,000 updates with the same seed and learning rate reduced from 0.0003 to 0.0001. The final partition clipping fraction was zero and mean output norm 39.62. Its 87.22% target and 11.74% keep indicate very poor age retention. This extra fit does not replace the original observation. To reproduce it, run `uv run --locked --extra image-translation python -m experiments.image_translation.figure3_retry` after the main sweep.
 
 The U-LightOT losses and pre-clipping gradients at τ = 16 remained very large at update 20,000. Interpret measurements as fixed-budget results. Convergence is not established by finite output codes.
 
 ## Reproduction
 
-Use the [local CUDA environment and FFHQ assets](../README.md), including age.npy and the original seed-42 comparison checkpoints. Run from the repository root. The evaluator downloads the two pinned classifier state dictionaries if absent, verifies SHA-256 and caches them under checkpoints/alae_figure3/attributes. Generated models, training traces and translated latents stay under checkpoints/alae_figure3. Use a fresh cache if changing the protocol.
+Use the [local CUDA environment and FFHQ assets](../../README.md#setup), including age.npy and the original seed-42 comparison checkpoints. Run from the repository root. The evaluator downloads the two pinned classifier state dictionaries if absent, verifies SHA-256 and caches them under checkpoints/alae_figure3/attributes. Generated models, training traces and translated latents stay under checkpoints/alae_figure3. Use a fresh cache if changing the protocol.
 
 ```sh
-.venv/bin/python experiments/alae_man_woman/figure3_train.py
-.venv/bin/python experiments/alae_man_woman/figure3_eval.py
-.venv/bin/python experiments/alae_man_woman/figure3_report.py
+uv run --locked --extra image-translation python -m experiments.image_translation.figure3_train
+uv run --locked --extra image-translation python -m experiments.image_translation.figure3_eval
+uv run --locked --extra image-translation python -m experiments.image_translation.figure3_report
 ```
 
 The evaluator also supports `--watch` during training. The report checks all 28 results, checkpoint metadata, training traces, test indices and counts before rendering.
+
+The archived budget CSV retains the original path of the [seed-42 SU-VarEOT checkpoint](../quality/test/model_s42.pt) for provenance.

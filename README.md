@@ -18,4 +18,4 @@ For notebooks, select the project's `.venv` as the Jupyter kernel. The benchmark
 - [Class imbalance](experiments/class_imbalance/README.md)
 - [Target outlier contamination](experiments/target_outlier_contamination/README.md)
 - [Gaussian to Swiss roll](experiments/gaussian_to_swiss_roll/README.md)
-- [FFHQ image translation](experiments/image_translation/README.md) (planned)
+- [FFHQ image translation](experiments/image_translation/README.md) in the frozen ALAE latent space

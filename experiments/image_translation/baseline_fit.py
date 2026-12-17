@@ -4,21 +4,18 @@ import argparse
 import copy
 import json
 import math
-import sys
 import time
 
 import numpy as np
 import torch
-from train import DATA, HERE, ROOT, network
-from tune import folds
+from .train import DATA, RESULTS, ROOT, network
+from .tune import folds
 
-# isort: split
-from samplers import TensorSampler
+from vasuot.samplers import TensorSampler
 
-sys.path.insert(0, str(ROOT / "experiments"))
-from vendor.ulight.ulight_ot import ULightOT
+from experiments.vendor.ulight.ulight_ot import ULightOT
 
-OUT = HERE / "comparison"
+OUT = RESULTS / "comparison"
 WEIGHTS = ROOT / "checkpoints" / "alae_comparison"
 STEPS = 20000
 EPS = 1.0

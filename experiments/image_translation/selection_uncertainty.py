@@ -4,8 +4,8 @@ import json
 
 import numpy as np
 import pandas as pd
-from tune import CACHE, STUDY
-from validation import key, read_rows
+from .tune import CACHE, STUDY
+from .validation import key, read_rows
 
 
 def jackknife(f, y):

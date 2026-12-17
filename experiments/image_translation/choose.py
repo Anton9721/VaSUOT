@@ -4,8 +4,8 @@ import argparse
 import time
 
 import numpy as np
-from tune import PENALTIES, STUDY, folds
-from validation import atomic, read_rows, shortlist
+from .tune import PENALTIES, STUDY, folds
+from .validation import atomic, read_rows, shortlist
 
 
 def extension():

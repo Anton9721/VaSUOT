@@ -8,8 +8,9 @@ import pandas as pd
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from tune import STUDY, run_dir
-from validation import read_rows
+from .tune import STUDY, run_dir
+from .train import OUT as PILOT
+from .validation import read_rows
 
 
 def main():
@@ -130,7 +131,7 @@ def main():
         STUDY / "test/primary_summary.csv", index_label="across_training_seeds"
     )
     raw = json.loads((STUDY / "test/attribute_test.json").read_text())
-    ref = json.loads((STUDY.parent / "results/summary.json").read_text())
+    ref = json.loads((PILOT / "summary.json").read_text())
     duration = [
         pd.read_json(run_dir(tau, s, True) / "trace.jsonl", lines=True).elapsed_s.iloc[
             -1

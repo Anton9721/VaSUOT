@@ -8,14 +8,14 @@ from urllib.request import urlopen
 import numpy as np
 import pandas as pd
 import torch
-from baseline_compare import ETA, NFE, sampler_for
-from baseline_compare import SEED as SAMPLE_SEED
-from baseline_fit import EPS, STEPS
-from figure3_train import (
+from .baseline_compare import ETA, NFE, sampler_for
+from .baseline_compare import SEED as SAMPLE_SEED
+from .baseline_fit import EPS, STEPS
+from .figure3_train import (
     ALL,
     CACHE,
     DATA,
-    HERE,
+    RESULTS,
     OUT,
     SEED,
     checkpoint,
@@ -94,8 +94,8 @@ def diagnostics(codes, models):
 def samples_file(direction, method, tau):
     if reuse(direction, tau):
         if method == ALL[0]:
-            return HERE / "quality" / "test" / f"s{SEED}_nfe{NFE}.npz"
-        return HERE / "comparison" / f"{method}_s{SEED}.npz"
+            return RESULTS / "quality" / "test" / f"s{SEED}_nfe{NFE}.npz"
+        return RESULTS / "comparison" / f"{method}_s{SEED}.npz"
     return checkpoint(direction, method, tau).with_suffix(".npz")
 
 

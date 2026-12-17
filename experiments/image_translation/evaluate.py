@@ -9,21 +9,23 @@ import lpips
 import numpy as np
 import torch
 from PIL import Image, ImageDraw, ImageFont
-from train import DATA, EPS, OUT, ROOT, TAU, UPDATES, data, network
+from .train import DATA, EPS, OUT, ROOT, TAU, UPDATES, data, network
 
-# isort: split
-from inference import ULASampler
-
-sys.path.insert(0, str(ROOT / "ALAE"))
-import lreq
-from net import Generator
-from tracker import RunningMeanTorch
+from vasuot.inference import ULASampler
 
 SETTINGS = [(2, 0.5), (10, 0.1), (1000, 0.001)]
 SEED = 0xBADBEEF
 
 
 def load_decoder():
+    # ALAE uses flat imports and the upstream checkpoint refers to tracker.RunningMeanTorch.
+    alae = str(ROOT / "ALAE")
+    if alae not in sys.path:
+        sys.path.insert(0, alae)
+    import lreq
+    from net import Generator
+    from tracker import RunningMeanTorch
+
     lreq.use_implicit_lreq.set(True)
     with torch.serialization.safe_globals([RunningMeanTorch]):
         weights = torch.load(

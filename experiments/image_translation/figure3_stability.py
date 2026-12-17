@@ -2,15 +2,14 @@
 
 import json
 
-import baseline_fit
+from . import baseline_fit
 import numpy as np
 import pandas as pd
 import torch
-from figure3_train import CACHE, DATA, OUT, ROOT, SEED, STEPS, indices
-from train import network
+from .figure3_train import CACHE, DATA, OUT, ROOT, SEED, STEPS, indices
+from .train import network
 
-# isort: split
-from inference import ULASampler
+from vasuot.inference import ULASampler
 
 DIRECTION = "Woman_Man"
 METHOD = "VarEOT"

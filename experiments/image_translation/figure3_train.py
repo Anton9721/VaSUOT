@@ -1,14 +1,14 @@
 """Matched ALAE refits for a single-seed penalty sweep."""
 
-import baseline_fit
 import numpy as np
 import torch
-import tune
-from baseline_fit import METHODS, STEPS, weights
-from train import DATA, HERE, ROOT, SEED
+
+from . import baseline_fit, tune
+from .baseline_fit import METHODS, STEPS, weights
+from .train import DATA, RESULTS, ROOT, SEED
 
 CACHE = ROOT / "checkpoints" / "alae_figure3"
-OUT = HERE / "figure3"
+OUT = RESULTS / "figure3"
 TAUS = (16, 64, 256)
 ALL = ("SU-VarEOT", *METHODS)
 EXISTING = "Man_Woman"

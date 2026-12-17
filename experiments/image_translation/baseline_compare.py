@@ -6,7 +6,7 @@ import time
 import numpy as np
 import pandas as pd
 import torch
-from baseline_fit import (
+from .baseline_fit import (
     EPS,
     METHODS,
     OUT,
@@ -17,15 +17,14 @@ from baseline_fit import (
     mixture_logits,
     weights,
 )
-from evaluate import SEED, decode, image
-from final_test import Test
+from .evaluate import SEED, decode, image
+from .final_test import Test
 from PIL import Image, ImageDraw, ImageFont
-from train import network
-from tune import STUDY, run_dir
-from validation import atomic
+from .train import network
+from .tune import STUDY, run_dir
+from .validation import atomic
 
-# isort: split
-from inference import ULASampler
+from vasuot.inference import ULASampler
 
 ALL = ("SU-VarEOT", *METHODS)
 NFE = 1000

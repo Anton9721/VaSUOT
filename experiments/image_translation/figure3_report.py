@@ -10,8 +10,8 @@ import torch
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from figure3_eval import samples_file
-from figure3_train import (
+from .figure3_eval import samples_file
+from .figure3_train import (
     ALL,
     DIRECTIONS,
     OUT,
@@ -26,7 +26,7 @@ from figure3_train import (
 )
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
-from tune import run_dir
+from .tune import run_dir
 
 COLORS = {"SU-VarEOT": "#00776D", "U-LightOT": "#B94C09", "VarEOT": "#5040A6"}
 MARKERS = {16: "o", 64: "s", 256: "^"}

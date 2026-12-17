@@ -5,7 +5,7 @@ import json
 import numpy as np
 import torch
 from torch import nn
-from tune import CACHE, DATA, STUDY, folds
+from .tune import CACHE, DATA, STUDY, folds
 
 
 def classifier():

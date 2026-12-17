@@ -5,15 +5,15 @@ import json
 
 import numpy as np
 import torch
-from attributes import classifier
-from evaluate import SEED, decode, image, load_decoder
+from .attributes import classifier
+from .evaluate import SEED, decode, image, load_decoder
 from PIL import Image, ImageDraw, ImageFont
-from train import DATA, HERE, OUT
-from tune import CACHE, STUDY
+from .train import DATA, RESULTS, OUT
+from .tune import CACHE, STUDY
 
 
 def main():
-    directory = HERE / "comparison"
+    directory = RESULTS / "comparison"
     runs = {
         "SU-VarEOT": STUDY / "test" / "s42_nfe1000.npz",
         "VarEOT": directory / "VarEOT_s42.npz",

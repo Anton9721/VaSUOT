@@ -7,15 +7,14 @@ import time
 
 import numpy as np
 import torch
-from train import DATA, EPS, HERE, ROOT, SEED, network
+from .train import DATA, EPS, RESULTS, ROOT, SEED, network
 
-# isort: split
-from config import OptimizerConfig, TrainingConfig
-from objectives import SemiUnbalancedVarEOTObjective
-from samplers import TensorSampler
-from trainer import VaSUOTTrainer
+from vasuot.config import OptimizerConfig, TrainingConfig
+from vasuot.objectives import SemiUnbalancedVarEOTObjective
+from vasuot.samplers import TensorSampler
+from vasuot.trainer import VaSUOTTrainer
 
-STUDY = HERE / "quality"
+STUDY = RESULTS / "quality"
 CACHE = ROOT / "checkpoints" / "alae_quality"
 PENALTIES = (256, 16, 64, 1024)
 STEPS = (5000, 10000, 20000)

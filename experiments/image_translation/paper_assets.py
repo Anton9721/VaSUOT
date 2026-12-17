@@ -1,5 +1,8 @@
 """Generate the four FFHQ panels and paired examples used in the paper."""
 
+import argparse
+from pathlib import Path
+
 import lpips
 import matplotlib
 import numpy as np
@@ -8,20 +11,20 @@ import torch
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from evaluate import SEED, decode, image, load_decoder
-from figure3_eval import samples_file
-from figure3_report import COLORS, MARKERS
-from figure3_stability import DIRECTION, FILE, METHOD
-from figure3_train import ALL, DATA, DIRECTIONS, HERE, OUT, ROOT, indices
+from .evaluate import SEED, decode, image, load_decoder
+from .figure3_eval import samples_file
+from .figure3_report import COLORS, MARKERS
+from .figure3_stability import DIRECTION, FILE, METHOD
+from .figure3_train import ALL, DATA, DIRECTIONS, RESULTS, OUT, ROOT, indices
 from matplotlib.lines import Line2D
 from matplotlib.ticker import MaxNLocator
 from PIL import Image, ImageDraw, ImageFont
 
-DEST = HERE / "paper"
+DEST = RESULTS / "paper"
 TASKS = DIRECTIONS
 
 
-def paper_metrics():
+def paper_metrics(destination):
     # Keep the original sweep intact. Only the divergent cell gets a new fit.
     df = pd.read_csv(OUT / "metrics.csv")
     retry = pd.read_csv(OUT / "refit.csv")
@@ -54,12 +57,12 @@ def paper_metrics():
             df.loc[cell, name + suffix] = retry[name + suffix].item()
     df.loc[cell, "status"] = "refit"
     df["tau"] = df.tau.astype("Int64")
-    df.to_csv(DEST / "metrics.csv", index=False)
+    df.to_csv(destination / "metrics.csv", index=False)
     return df
 
 
-def curves():
-    df = paper_metrics()
+def curves(destination):
+    df = paper_metrics(destination)
     fig, axes = plt.subplots(1, len(TASKS), figsize=(12.5, 3.7))
     fig.subplots_adjust(left=0.052, right=0.985, top=0.87, bottom=0.31, wspace=0.25)
     for ax, task in zip(axes, TASKS):
@@ -110,13 +113,13 @@ def curves():
         handletextpad=0.45,
         fontsize=11,
     )
-    fig.savefig(DEST / "alae-accuracy.pdf")
-    fig.savefig(DEST / "alae-accuracy.png", dpi=200)
+    fig.savefig(destination / "alae-accuracy.pdf")
+    fig.savefig(destination / "alae-accuracy.png", dpi=200)
     plt.close(fig)
 
 
 @torch.no_grad()
-def examples():
+def examples(destination):
     # Use two low-reconstruction-error inputs per task. Never rank translated images.
     decoder = load_decoder()
     metric = lpips.LPIPS(net="alex", version="0.1", verbose=False).cuda().eval()
@@ -186,10 +189,19 @@ def examples():
                     frame.resize((tile, tile), Image.Resampling.LANCZOS),
                     (x + k * (tile + pad), top + j * (tile + pad)),
                 )
-    canvas.save(DEST / "alae-translations.jpg", quality=95, subsampling=0)
+    canvas.save(destination / "alae-translations.jpg", quality=95, subsampling=0)
 
 
 if __name__ == "__main__":
-    DEST.mkdir(exist_ok=True)
-    curves()
-    examples()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--curves-only", action="store_true", help="Render from saved CSVs without decoding images."
+    )
+    parser.add_argument("--output", type=Path, help="Directory for regenerated assets.")
+    args = parser.parse_args()
+    default_output = ROOT / "runs/image_translation/paper" if args.curves_only else DEST
+    destination = args.output or default_output
+    destination.mkdir(parents=True, exist_ok=True)
+    curves(destination)
+    if not args.curves_only:
+        examples(destination)

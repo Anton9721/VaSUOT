@@ -1,25 +1,23 @@
 """SU-VarEOT on the unpaired 512-D FFHQ latents distributed with VarEOT."""
 
 import json
-import sys
 import time
 from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
 import torch
+from vasuot.config import OptimizerConfig, TrainingConfig
+from vasuot.models import MLP
+from vasuot.objectives import SemiUnbalancedVarEOTObjective
+from vasuot.samplers import TensorSampler
+from vasuot.trainer import VaSUOTTrainer
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-from config import OptimizerConfig, TrainingConfig
-from models import MLP
-from objectives import SemiUnbalancedVarEOTObjective
-from samplers import TensorSampler
-from trainer import VaSUOTTrainer
-
 SEED, EPS, TAU, UPDATES = 42, 1.0, 16.0, 5000
-OUT = HERE / "results"
+RESULTS = HERE / "results"
+OUT = RESULTS / "pilot"
 DATA = ROOT / "data"
 
 
