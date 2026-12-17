@@ -15,15 +15,17 @@ contain machine-readable measurements. Numerical transport references serve
 the internal optimization checks. U-LightOT uses the authors' diagonal
 Gaussian mixtures and draws conditionals directly on the same input points.
 
-### Reproduce
+## Replay saved results
 
-To view the existing results without training, open the executed notebook or the report above. Replaying the notebook requires the Poppler command `pdftoppm` on your PATH. From the repository root, you can save a fresh executed copy under the ignored `runs/` directory.
+The notebook replays saved tables and figures without CUDA or training. Install the [project environment](../../README.md#setup) and put Poppler's `pdftoppm` on your PATH. Run from the repository root to save a fresh executed copy under `runs/`.
 
 ```sh
 uv run --locked python -m experiments.gaussian_to_swiss_roll.execute --output runs/swiss_roll.ipynb
 ```
 
-The commands below regenerate benchmark outputs in their existing locations. Use a disposable working copy to preserve the tracked results. The neural fits require CUDA. The saved potentials can be used directly for evaluation. The standalone LaTeX bundles build independently of Python.
+## Training and evaluation
+
+The commands below regenerate benchmark outputs in their existing locations. Use a disposable working copy to preserve the tracked results. The neural fits require CUDA. Evaluation can use the saved potentials in [`models/`](models/). The standalone LaTeX bundles build independently of Python with a TeX installation that provides the packages declared in the report source.
 
 ```sh
 uv sync --locked

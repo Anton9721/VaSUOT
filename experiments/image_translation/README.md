@@ -12,17 +12,17 @@ uv sync --locked --extra image-translation
 
 Training and image decoding require CUDA. Install DejaVu Sans for the image panels. Full evaluation may fetch AlexNet and Inception weights on first use. Figure 3 evaluation downloads the pinned Light UOT classifiers when absent and verifies their SHA-256 checksums.
 
-Download these external assets and save them at the repository-relative paths shown. Keep the original FFHQ ordering so latent codes, labels, and photographs stay aligned.
+Download these external assets and save them at the repository-relative paths shown. Google Drive may ask you to confirm large downloads. Keep the original FFHQ ordering so latent codes, labels, and photographs stay aligned.
 
 | Asset | Local path |
 |---|---|
-| [FFHQ latent codes](https://drive.google.com/uc?id=1ENhiTRsHtSjIjoRu1xYprcpNd8M9aVu8) | data/latents.npy |
-| [Gender labels](https://drive.google.com/uc?id=1SEdsmQGL3mOok1CPTBEfc_O1750fGRtf) | data/gender.npy |
-| [Age annotations](https://drive.google.com/uc?id=1Vi6NzxCsS23GBNq48E-97Z9UuIuNaxPJ) | data/age.npy |
-| [First 300 test photographs](https://drive.google.com/uc?id=1SjBWWlPjq-dxX4kxzW-Zn3iUR3po8Z0i) | data/test_images.npy |
+| [FFHQ latent codes](https://drive.google.com/file/d/1ENhiTRsHtSjIjoRu1xYprcpNd8M9aVu8/view) | data/latents.npy |
+| [Gender labels](https://drive.google.com/file/d/1SEdsmQGL3mOok1CPTBEfc_O1750fGRtf/view) | data/gender.npy |
+| [Age annotations](https://drive.google.com/file/d/1Vi6NzxCsS23GBNq48E-97Z9UuIuNaxPJ/view) | data/age.npy |
+| [First 300 test photographs](https://drive.google.com/file/d/1SjBWWlPjq-dxX4kxzW-Zn3iUR3po8Z0i/view) | data/test_images.npy |
 | [Frozen ALAE decoder](https://alaeweights.s3.us-east-2.amazonaws.com/ffhq/model_157.pth) | ALAE/training_artifacts/ffhq/model_157.pth |
 
-## Reproduce saved results without training
+## Replay saved results
 
 Browse the [pilot outputs](results/pilot/), [selection and three refits](results/quality/README.md), [matched Man-to-Woman comparison](results/comparison/README.md), [four-direction sweep](results/figure3/README.md), or [paper figures and metrics](results/paper/). The [Overleaf fragment and graphics](../../docs/overleaf/README.md) can be copied into the parent report.
 
@@ -34,7 +34,7 @@ uv run --locked --extra image-translation python -m experiments.image_translatio
 
 ## Pilot training and evaluation
 
-Run the commands from the repository root. Full workflows write into the benchmark result directories and the existing ignored `checkpoints/alae_*/` caches. Use a disposable working copy to retain the published files. The pilot checkpoint is included, so start with `ffhq evaluate` to reuse it. Run the training command only to regenerate the pilot fit.
+Run the commands from the repository root. Full workflows write into the benchmark result directories and the ignored `checkpoints/alae_*/` caches. Use a disposable working copy to retain the published files. To evaluate the included pilot checkpoint, define the shell function and run `ffhq evaluate` and `ffhq fid`. Run `ffhq train` first only when regenerating the pilot fit.
 
 ```sh
 ffhq() {
@@ -42,7 +42,6 @@ ffhq() {
     shift
     uv run --locked --extra image-translation python -m "experiments.image_translation.$module" "$@"
 }
-ffhq train
 ffhq evaluate
 OPENBLAS_NUM_THREADS=5 OMP_NUM_THREADS=2 ffhq fid
 ```

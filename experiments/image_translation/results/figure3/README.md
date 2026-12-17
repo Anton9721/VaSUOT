@@ -17,7 +17,7 @@ uv run --locked --extra image-translation python -m experiments.image_translatio
 
 [Four panels (PNG)](figure3.png) · [Vector PDF](figure3.pdf) · [Scores and counts](metrics.csv) · [Training logs and checkpoint index](budget.csv) · [Classifier diagnostics](classifiers.csv)
 
-This comparison uses the [Man → Woman training and inference budget](../comparison/README.md) with the accuracy definitions from [Light Unbalanced Optimal Transport, Figure 3](https://arxiv.org/pdf/2303.07988#page=9). The four panels use the same test examples for every method within each direction. Higher values on both axes are better. The axis ranges adapt to each panel.
+This comparison uses the [Man → Woman training and inference budget](../comparison/README.md) with the accuracy definitions from [Light Unbalanced Optimal Transport, Figure 3](https://arxiv.org/html/2303.07988v4#S5.F3). The four panels use the same test examples for every method within each direction. Higher values on both axes are better. The axis ranges adapt to each panel.
 
 | Direction | Source count | X · Target | Y · Keep |
 |---|---:|---|---|
