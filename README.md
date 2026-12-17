@@ -12,7 +12,7 @@ VaSUOT learns stochastic transport plans from unpaired samples under a quadratic
 - Fits a neural potential and an auxiliary log-normalizer using only source and target minibatches and Gaussian proposals.
 - Uses the learned potential at inference to draw approximate conditional samples with unadjusted Langevin dynamics (ULA). The benchmarks measure sensitivity to the target penalty and, where applicable, the ULA budget.
 
-See the [method and sampling equations](docs/method.md) and the [project derivation](docs/vaSUOT_Project.pdf).
+See the [VaSUOT report](docs/vaSUOT.pdf) and the [method and sampling equations](docs/method.md).
 
 ## Benchmarks
 

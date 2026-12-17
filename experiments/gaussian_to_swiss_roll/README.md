@@ -50,7 +50,7 @@ swiss swiss_region_mass sample
 swiss swiss_region_mass integrate
 ```
 
-[Project protocol](../../docs/vaSUOT_Project.pdf)
+[VaSUOT report](../../docs/vaSUOT.pdf)
 
 ### Confirmatory between-turn comparison
 
